@@ -792,13 +792,13 @@ def setup_world(sun_elev=52.0, sun_azim=-62.0, strength=1.0, dusk=False):
     sky = nt.nodes.new("ShaderNodeTexSky")
     sky.sky_type = "MULTIPLE_SCATTERING"
     sky.sun_disc = False
-    sky.sun_elevation = math.radians(sun_elev)
+    sky.sun_elevation = math.radians(sun_elev if not dusk else -1.0)   # blue hour: sun just below the horizon
     sky.sun_rotation = math.radians(sun_azim)
     sky.altitude = 300
     sky.air_density = 1.0
     sky.aerosol_density = 1.6
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = (0.35 if not dusk else 0.03) * strength
+    bg.inputs["Strength"].default_value = (0.35 if not dusk else 1.0) * strength
     out = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(sky.outputs[0], bg.inputs[0])
     nt.links.new(bg.outputs[0], out.inputs[0])

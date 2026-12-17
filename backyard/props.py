@@ -342,7 +342,7 @@ def make_fire_pit(outer_diameter=1.1, height=0.45, lit=True):
     p.flush("fire_pit_fuel", bevel=True)
 
     if lit:
-        _light("fire_pit_glow", "POINT", root, (0.0, 0.0, 0.24), 150.0,
+        _light("fire_pit_glow", "POINT", root, (0.0, 0.0, 0.24), 350.0,
                (1.0, 0.42, 0.12), radius=0.12)
     return root
 
@@ -401,7 +401,7 @@ def make_path_light(height=0.5, lit=True):
     p.cyl(lens, (0.0, 0.0, height - 0.0175), (0, 0, 1), 0.056, 0.025, 24)  # frosted lens
     p.flush("path_light")
     if lit:
-        _light("path_light_spot", "SPOT", root, (0.0, 0.0, height - 0.045), 6.0,
+        _light("path_light_spot", "SPOT", root, (0.0, 0.0, height - 0.045), 18.0,
                (1.0, 0.75, 0.45), radius=0.02, spot_deg=110.0, blend=0.5,
                rot=(0.0, 0.0, 0.0))
     return root
@@ -532,7 +532,9 @@ def make_string_lights(points, sag=0.25, spacing=0.6, lit=True):
     socket = _material("socket_black", (0.035, 0.035, 0.035), roughness=0.45)
 
     p = _Parts(root, "string_lights")
-    for c in _spaced_points(samples, spacing):
+    for k, c in enumerate(_spaced_points(samples, spacing)):
+        if lit and k % 3 == 0:   # emission alone lights nothing nearby; one real lamp per three bulbs
+            _light("string_bulb", "POINT", root, c + Vector((0.0, 0.0, -0.06)), 12.0, (1.0, 0.68, 0.38), radius=0.03)
         p.sphere(glass, c + Vector((0.0, 0.0, -0.05)), 0.026, scale=(1.0, 1.0, 1.35),
                  segs=16, rings=10)
         p.cyl(socket, c + Vector((0.0, 0.0, -0.012)), (0, 0, 1), 0.008, 0.02, 10)

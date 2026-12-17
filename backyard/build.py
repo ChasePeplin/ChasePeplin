@@ -385,7 +385,7 @@ def place_props(dusk):
             put(o, (q[0], q[1], Y.terrain_z_at(*q)))
     for q in ((Y.W - 6.2, 5.6), (Y.RAIN[0] + 0.2, Y.RAIN[1] + 0.3), (Y.W * 0.6 + 0.6, Y.D - 0.6),
               (Y.W * 0.25, Y.D - 0.45), (Y.W * 0.45, Y.D - 0.45), (Y.W * 0.8, Y.D - 0.45)):
-        o = safe(props.make_uplight, lit=True, power=60)
+        o = safe(props.make_uplight, lit=True, power=500)
         if o:
             put(o, (q[0], q[1], Y.terrain_z_at(*q)), 0)
     # string lights under the porch front beam and across to the oak
@@ -399,6 +399,12 @@ def place_props(dusk):
     o = safe(props.make_string_lights, pts, sag=0.45, spacing=0.6, lit=True)
     if o:
         put(o, o.location[:])
+    if dusk:   # warm interior glow behind every window
+        g = bpy.data.materials.get("glass_window")
+        for n in (g.node_tree.nodes if g and g.use_nodes else []):
+            if n.type == "BSDF_PRINCIPLED":
+                n.inputs["Emission Color"].default_value = (1.0, 0.70, 0.40, 1.0)
+                n.inputs["Emission Strength"].default_value = 2.5
     # light poles for the fire-pit string lights
     for p in (pts[0], pts[2]):
         bpy.ops.mesh.primitive_cylinder_add(radius=0.05, depth=p[2] - Y._fire_level() + 0.1,
@@ -441,7 +447,7 @@ def render_setup(res, samples, dusk=False):
         vs.look = "AgX - Medium High Contrast"
     except TypeError:
         pass
-    vs.exposure = 0.5 if dusk else 0.75
+    vs.exposure = 2.0 if dusk else 0.75
 
 
 def plan_labels(cams):
