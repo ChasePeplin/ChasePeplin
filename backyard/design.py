@@ -123,7 +123,7 @@ def planting_plan(path_pts, seed=11):
         ("redbud", W * 0.50, D - 1.15, 5.5, True),
         ("redbud", 1.6, D - 6.8, 5.0, True),
         ("japanese_maple", W - 1.6, 4.2, 3.2, True),                        # shade garden focal from the landing
-        ("dogwood", 18.6, 10.4, 5.2, True),                                  # peninsula bed specimen
+        ("japanese_maple", 18.6, 10.4, 2.6, True),                           # peninsula bed specimen, kept low under the deck view
     ]
     trees += screen_trees(trees)
     blocked = [(p[0], p[1], 0.5) for p in path_pts]

@@ -4,8 +4,8 @@ A procedural Blender 5.3 scene of the backyard as it could look 3 to 5 years aft
 
 ## Files
 
-- `renders/` holds the final images: `deck`, `patio`, `back`, `oak` (eye-level views matching the owner's photos), `plan` (top-down, true scale, with drainage notes), and `*_dusk` (landscape lighting on).
-- `renders/backyard.blend` is the full scene. Open it in Blender 5.3 or newer. The cameras are `cam_deck`, `cam_patio`, `cam_back`, `cam_oak` and `cam_plan`.
+- `renders/` holds the final images: `deck`, `patio`, `back`, `lawn` (eye-level views), `plan` (top-down, true scale, with drainage notes), and `*_dusk` (landscape lighting on).
+- `renders/backyard.blend` is the full scene. Open it in Blender 5.3 or newer. The cameras are `cam_deck`, `cam_patio`, `cam_back`, `cam_lawn` and `cam_plan`.
 - `PLANT_SCHEDULE.md` lists every plant, with quantities taken from the model.
 - `site_dims.json` holds every site dimension, in feet.
 

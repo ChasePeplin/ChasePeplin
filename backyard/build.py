@@ -1,7 +1,7 @@
 """Build the full backyard scene, save backyard.blend, and render the cameras.
 
 Usage (Blender 5.3 bpy module):
-  python build.py [--cams deck,patio,back,oak,plan] [--res 1600x1200] [--samples 128]
+  python build.py [--cams deck,patio,back,lawn,plan] [--res 1600x1200] [--samples 128]
                   [--dusk] [--lite] [--no-render] [--out renders]
 """
 import argparse
@@ -411,7 +411,7 @@ def place_props(dusk):
 
 
 # ----------------------------------------------------------------------------- render setup
-def render_setup(res, samples):
+def render_setup(res, samples, dusk=False):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     cy = sc.cycles
@@ -441,7 +441,7 @@ def render_setup(res, samples):
         vs.look = "AgX - Medium High Contrast"
     except TypeError:
         pass
-    vs.exposure = 0.5
+    vs.exposure = 0.5 if dusk else 0.75
 
 
 def plan_labels(cams):
@@ -509,7 +509,7 @@ def plan_labels(cams):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cams", default="deck,patio,back,oak,plan")
+    ap.add_argument("--cams", default="deck,patio,back,lawn,plan")
     ap.add_argument("--res", default="1600x1200")
     ap.add_argument("--samples", type=int, default=128)
     ap.add_argument("--dusk", action="store_true")
@@ -531,7 +531,7 @@ def main():
     place_props(a.dusk)
     print(f"[build] scene built in {time.time() - t0:.0f}s")
     res = tuple(int(v) for v in a.res.split("x"))
-    render_setup(res, a.samples)
+    render_setup(res, a.samples, a.dusk)
     os.makedirs(a.out, exist_ok=True)
     blend = os.path.join(HERE, "backyard.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)

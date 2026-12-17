@@ -783,7 +783,7 @@ def terrain_z_at(x, y):
 
 
 # ----------------------------------------------------------------------------- sun, sky, cameras
-def setup_world(sun_elev=36.0, sun_azim=-62.0, strength=1.0, dusk=False):
+def setup_world(sun_elev=52.0, sun_azim=-62.0, strength=1.0, dusk=False):
     sc = bpy.context.scene
     w = bpy.data.worlds.get("sky") or bpy.data.worlds.new("sky")
     sc.world = w
@@ -798,7 +798,7 @@ def setup_world(sun_elev=36.0, sun_azim=-62.0, strength=1.0, dusk=False):
     sky.air_density = 1.0
     sky.aerosol_density = 1.6
     bg = nt.nodes.new("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = (0.25 if not dusk else 0.03) * strength
+    bg.inputs["Strength"].default_value = (0.35 if not dusk else 0.03) * strength
     out = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(sky.outputs[0], bg.inputs[0])
     nt.links.new(bg.outputs[0], out.inputs[0])
@@ -843,9 +843,9 @@ def cameras(coll, porch_info):
     # 3. From the back corner looking at the house, like photo 2
     p = (W * 0.56, D - 4.7)
     cams["back"] = add_camera("cam_back", (*p, terrain_z_at(*p) + eye), (W * 0.45, 0.0, 3.2), 15, coll)
-    # 4. From the big oak looking along the back fence, like photo 4
-    p = (W - 6.2, 7.2)
-    cams["oak"] = add_camera("cam_oak", (*p, terrain_z_at(*p) + eye), (1.0, D - 2.0, 0.8), 16, coll)
+    # 4. From the deck-end of the lawn looking down its length to the rain garden
+    p = (18.5, 13.1)
+    cams["lawn"] = add_camera("cam_lawn", (*p, terrain_z_at(*p) + eye), (1.0, D - 3.2, 0.5), 16, coll)
     # 5. Orthographic top-down plan: exact scale, 1 px = known size
     cd = bpy.data.cameras.get("cam_plan") or bpy.data.cameras.new("cam_plan")
     cd.type = "ORTHO"
