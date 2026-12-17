@@ -552,8 +552,8 @@ _MATS = {
     "switchgrass": lambda: _leaf_mat("plant_switchgrass", [(0, (0.08, 0.14, 0.05)), (1, (0.2, 0.22, 0.07))], rough=0.5, trans=0.35, grad=0.6),
     "liriope": lambda: _leaf_mat("plant_liriope", [(0, (0.018, 0.05, 0.02)), (1, (0.045, 0.1, 0.035))], rough=0.35, trans=0.2, grad=0.55, spec=0.6),
     "lawn": lambda: _leaf_mat("plant_lawn_blade", [(0, (0.06, 0.12, 0.02)), (0.45, (0.035, 0.085, 0.018)), (0.82, (0.018, 0.05, 0.014)), (0.91, (0.02, 0.055, 0.015)), (0.915, (0.17, 0.12, 0.05)), (1, (0.2, 0.14, 0.06))], rough=0.55, trans=0.15, grad=0.35, tint_spread=0.25),
-    "lawn_zoysia": lambda: _leaf_mat("plant_lawn_zoysia", [(0, (0.075, 0.15, 0.02)), (0.5, (0.04, 0.1, 0.018)), (0.9, (0.025, 0.075, 0.016)), (0.97, (0.03, 0.08, 0.017)), (1, (0.12, 0.1, 0.04))], rough=0.6, trans=0.12, grad=0.3, tint_spread=0.3),
-    "magnolia_leaf": lambda: _leaf_mat("plant_magnolia_leaf", [(0, (0.015, 0.045, 0.02)), (1, (0.04, 0.085, 0.03))], vein=0.2, vscale=10, rough=0.25, trans=0.1, spec=0.7, back=(0.22, 0.1, 0.04)),
+    "lawn_zoysia": lambda: _leaf_mat("plant_lawn_zoysia", [(0, (0.10, 0.20, 0.028)), (0.5, (0.06, 0.14, 0.024)), (0.9, (0.04, 0.105, 0.02)), (0.97, (0.045, 0.11, 0.022)), (1, (0.14, 0.13, 0.05))], rough=0.6, trans=0.12, grad=0.3, tint_spread=0.3),
+    "magnolia_leaf": lambda: _leaf_mat("plant_magnolia_leaf", [(0, (0.015, 0.045, 0.02)), (1, (0.04, 0.085, 0.03))], vein=0.2, vscale=10, rough=0.25, trans=0.1, spec=0.7, back=(0.1, 0.06, 0.03)),
     "holly_leaf": lambda: _leaf_mat("plant_holly_leaf", [(0, (0.012, 0.04, 0.018)), (1, (0.035, 0.08, 0.03))], vein=0.15, rough=0.22, trans=0.08, spec=0.8),
     "holly_berry": lambda: _leaf_mat("plant_holly_berry", [(0, (0.35, 0.015, 0.012)), (1, (0.55, 0.035, 0.02))], rough=0.25, trans=0.0, spec=0.7),
     "redbud_leaf": lambda: _leaf_mat("plant_redbud_leaf", [(0, (0.04, 0.1, 0.03)), (1, (0.1, 0.17, 0.045))], vein=0.5, vscale=6, trans=0.4),
@@ -1146,12 +1146,12 @@ def _holly_builder(rng, v):
 def _crypto_builder(rng, v):
     mb = MB()
     add_strip(mb, [Vector((0, 0.3 * k / 4, 0)) for k in range(5)], [0.004] * 5, 0.5)
-    for k in range(80):
+    for k in range(110):
         t = rng.uniform(0.03, 1.0)
         o = Vector((0, 0.3 * t, 0))
         a = rng.uniform(0, TAU)
         d = Vector((math.cos(a) * 0.8, 0.55, math.sin(a) * 0.8)).normalized()
-        add_needle(mb, o, d, rng.uniform(0.03, 0.06) * (1.2 - 0.5 * t), 0.0045, rng.random(), 0.1)
+        add_needle(mb, o, d, rng.uniform(0.035, 0.07) * (1.2 - 0.5 * t), 0.006, rng.random(), 0.1)
     return mb, [M_("crypto_needle")]
 
 
@@ -1200,22 +1200,22 @@ def _tree_evergreen(kind, H, seed):
         r0 = _clamp(0.2 * H / 10, 0.1, 0.35)
         pts, rad = grow(P, Vector((0, 0, 0)), Vector((0, 0, 1)), H, r0, 0, [{"segs": 18, "end": 0.05, "wander": 0.01, "sides": 10, "flare": 0.4, "flare_h": 0.6}], H)
         br = [{"segs": 6, "end": 0.15, "wander": 0.07, "up": 0.25, "grav": 0.5, "sides": 4,
-               "leaf": [{"tag": "leaf", "mode": "tip", "flat": 0.0, "scale": (1.1, 1.6)}, {"tag": "leaf", "mode": "single", "step": 0.11, "ang": (35, 80), "f": (0.2, 0.95), "flat": 0.0, "scale": (1.0, 1.5)}]},
+               "leaf": [{"tag": "leaf", "mode": "tip", "flat": 0.0, "scale": (1.5, 2.1)}, {"tag": "leaf", "mode": "single", "step": 0.07, "ang": (35, 80), "f": (0.15, 0.95), "flat": 0.0, "scale": (1.4, 2.0)}]},
               {"count": 6, "f": (0.25, 0.98), "ang": (40, 70), "L": (0.12, 0.35), "segs": 3, "end": 0.2, "wander": 0.1, "grav": 0.25, "rr": 0.4, "sides": 3,
-               "leaf": [{"tag": "leaf", "mode": "tip", "flat": 0.0, "scale": (1.0, 1.5)}, {"tag": "leaf", "mode": "single", "step": 0.12, "ang": (35, 80), "f": (0.3, 0.9), "flat": 0.0, "scale": (1.0, 1.4)}]}]
+               "leaf": [{"tag": "leaf", "mode": "tip", "flat": 0.0, "scale": (1.0, 1.5)}, {"tag": "leaf", "mode": "single", "step": 0.09, "ang": (35, 80), "f": (0.3, 0.9), "flat": 0.0, "scale": (1.3, 1.8)}]}]
         h = 0.04 * H
         while h < 0.985 * H:
             fr = h / H
             Lb = 0.3 * H * (1 - fr) ** 0.85 + 0.2
-            for j in range(5):
+            for j in range(6):
                 az = rng.uniform(0, TAU)
                 p, d, r = P.at(pts, rad, fr)
                 el = math.radians(rng.uniform(-8, 22) + 20 * fr)
                 dr = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
                 spec = [dict(br[0]), dict(br[1])]
-                spec[1]["count"] = max(3, int(Lb * 4))
+                spec[1]["count"] = max(4, int(Lb * 7))
                 grow(P, p, dr, Lb * rng.uniform(0.75, 1.1), max(r * 0.22, 0.012), 0, spec, 1.0)
-            h += rng.uniform(0.28, 0.42) * (H / 10) ** 0.5
+            h += rng.uniform(0.22, 0.32) * (H / 10) ** 0.5
         return P, "bark_pine", [("leaf", "crypto_tuft")]
     sprig = {"tag": "leaf", "flat": 0.6}
     if kind == "redbud":

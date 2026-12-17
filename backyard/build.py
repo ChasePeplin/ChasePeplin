@@ -184,7 +184,7 @@ SIZES = {"oakleaf_hydrangea": 1.5, "hydrangea_ball": 1.1, "boxwood": 0.8, "inkbe
 def woods_plan(seed=5):
     rng = random.Random(seed)
     W, D = Y.W, Y.D
-    out = [("oak", W - 6.9, 6.2, 21.0, True), ("pine", W - 8.4, 2.6, 13.0, True), ("maple", -6.5, 11.0, 10.0, True),
+    out = [("oak", W + 1.6, 9.5, 21.0, True), ("pine", W - 8.4, 2.6, 13.0, True), ("maple", -6.5, 11.0, 10.0, True),
            ("pine", W + 3.0, 8.0, 22.0, True), ("oak", -9.0, D + 2.0, 19.0, True)]
     for x, y in poisson(-14, W + 14, D + 1.6, D + 30, 4.2, seed):
         r = rng.random()
@@ -197,6 +197,22 @@ def woods_plan(seed=5):
     for x, y in poisson(-45, W + 45, D + 30, D + 58, 6.0, seed + 3):  # distant tree line closes the horizon
         kind = "oak" if rng.random() < 0.55 else "pine"
         out.append((kind, x, y, {"oak": 20, "pine": 23}[kind] * rng.uniform(0.85, 1.2), True))
+    _deck_side_woods(seed, rng, W, D, out)
+    return out
+
+
+def understory_plan(seed=8):
+    """Native understory in the woods beyond the fences so no bare ground shows."""
+    rng = random.Random(seed)
+    W, D = Y.W, Y.D
+    out = []
+    for x, y in poisson(-12, W + 12, D + 0.9, D + 24, 1.25, seed):
+        kind = ["inkberry", "fern", "azalea", "fern", "sweetspire", "hydrangea_ball"][rng.randrange(6)]
+        out.append((kind, x, y, design.PALETTE[kind][0] * rng.uniform(0.8, 1.3), False))
+    return out
+
+
+def _deck_side_woods(seed, rng, W, D, out):
     for x, y in poisson(W + 1.6, W + 14, -4, D + 1.5, 4.5, seed + 1):
         kind = "oak" if rng.random() < 0.6 else "pine"
         out.append((kind, x, y, {"oak": 18, "pine": 21}[kind] * rng.uniform(0.85, 1.15), True))
@@ -219,7 +235,7 @@ def place_plants(lite=False):
     path_pts = Y.stepping_stone_spots(Y.STEPS) + Y.stepping_stone_spots(Y.GATE_A_PATH)
     designed = design.planting_plan(path_pts)
     print("[build] plant schedule ->", design.write_schedule(designed), f"({len(designed)} plants)")
-    items = woods_plan() + designed
+    items = woods_plan() + understory_plan() + designed
     if lite:  # thin only the background woods; keep every designed plant
         items = [t for t in items if not t[4]] + [t for t in items if t[4]][::3]
     rng = random.Random(9)
@@ -237,7 +253,7 @@ def place_plants(lite=False):
         inside_yard = 0 <= x <= Y.W and 0 <= y <= Y.D
         z = Y.terrain_z_at(x, y) if inside_yard else surround_z(x, y)
         s = size / bucket
-        instance(c, (x, y, z - 0.03), rng.uniform(0, 6.283), s, coll, f"{kind}")
+        instance(c, (x, y, z - 0.03), rng.uniform(0, 6.283), s, coll, f"{'T_' if is_tree else ''}{kind}")
 
 
 def ground_layers(terrain, surround, lite=False):
@@ -249,7 +265,7 @@ def ground_layers(terrain, surround, lite=False):
                 plants.add_lawn(terrain, "lawn", density=200.0 if lite else 600.0, seed=1)
             plants.add_lawn(surround, "neighbor_lawn", density=60.0 if lite else 160.0, seed=2)
             plants.add_groundcover(terrain, "pine_straw", "pine_straw", 300.0 if lite else 900.0, 3)
-            plants.add_groundcover(surround, "leaf_litter", "leaf_litter", 20.0 if lite else 60.0, 4)
+            plants.add_groundcover(surround, "leaf_litter", "leaf_litter", 40.0 if lite else 140.0, 4)
         except Exception as e:
             print("[build] lawn/groundcover failed:", e)
     if rocks:
@@ -335,6 +351,21 @@ def place_props(dusk):
     o = safe(props.make_dining_set, seats=6)
     if o:
         put(o, (Y.HX0 + 4.0, 2.5, 0.02), 0.0)
+    # tall planters with clipped boxwood at the pergola's front posts
+    if plants:
+        pot = Y.own_mat("planter_charcoal", (0.05, 0.05, 0.055), 0.5)
+        for px in (Y.HX0 + 1.6, Y.HX0 + 6.4):
+            bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=0.32, depth=0.75, location=(px + 0.55, 4.4, 0.395))
+            pt = bpy.context.object
+            pt.data.materials.append(pot)
+            pt.modifiers.new("bevel", "BEVEL").width = 0.015
+            for c in list(pt.users_collection):
+                c.objects.unlink(pt)
+            coll.objects.link(pt)
+            try:
+                instance(variant("boxwood", plants.make_shrub, design.PALETTE["boxwood"][0], 0), (px + 0.55, 4.4, 0.72), 0, 0.85, coll, "boxwood_pot")
+            except Exception as e:
+                print("[build] pot boxwood failed:", e)
     o = safe(props.make_bench, length=1.5)
     if o:
         put(o, (Y.BENCH[0], Y.BENCH[1], Y.terrain_z_at(*Y.BENCH)), 0.0)
@@ -410,7 +441,7 @@ def render_setup(res, samples):
         vs.look = "AgX - Medium High Contrast"
     except TypeError:
         pass
-    vs.exposure = 0.35
+    vs.exposure = 0.5
 
 
 def plan_labels(cams):
@@ -522,6 +553,9 @@ def main():
             sc.render.resolution_x, sc.render.resolution_y = res
         if overlay:
             overlay.hide_render = name != "plan"
+        for ob in bpy.data.objects:  # plan view shows the ground plan, not tree canopies
+            if ob.name.startswith("T_"):
+                ob.hide_render = name == "plan"
         sc.render.filepath = os.path.join(a.out, f"{name}{'_dusk' if a.dusk else ''}{a.tag}.png")
         t = time.time()
         bpy.ops.render.render(write_still=True)

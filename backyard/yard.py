@@ -134,8 +134,8 @@ RAIN_STONE = 0.9                              # cobble spillway radius inside th
 OUTLET = catmull([(3.6, 6.4), (2.4, 4.6), (1.7, 2.6), (1.5, 0.9)], n=10)
 FIRE = (W - 5.0, D * 0.655, 2.25)             # fire pit patio center x, y, radius
 LAWN = catmull([
-    (6.6, 7.0), (8.5, 6.9), (11.6, 6.3), (14.3, 6.2), (17.3, 6.3), (19.6, 7.7), (20.4, 10.2),
-    (19.6, 12.6), (16.6, D - 4.3), (12.0, D - 4.25), (8.5, D - 4.3), (6.6, D - 5.0), (6.1, 11.8),
+    (6.6, 7.0), (8.5, 6.9), (11.6, 6.3), (14.3, 6.2), (17.3, 6.3), (19.4, 7.4), (18.2, 9.0),
+    (16.4, 10.3), (17.6, 11.9), (19.6, 12.6), (16.6, D - 4.3), (12.0, D - 4.25), (8.5, D - 4.3), (6.6, D - 5.0), (6.1, 11.8),
     (6.5, 9.4),
 ], closed=True, n=12)
 PATIO = catmull([
@@ -143,7 +143,7 @@ PATIO = catmull([
     (PX0 - 0.6, 6.3), (PX0 - 3.6, 6.2), (HX0 + 3.2, 5.8), (HX0 + 0.5, 4.4), (HX0 + 0.1, 2.0),
 ], closed=True, n=10)
 STEPS = catmull([(PX0 + 0.4, 5.15), (PX0 + 3.0, 6.0), (17.8, 7.4), (20.0, 9.6), (FIRE[0] - FIRE[2] - 0.2, FIRE[1] - 0.6)], n=8)
-GATE_A_PATH = catmull([(W - 4.0, 1.4), (W - 3.6, 4.5), (W - 4.2, 7.5), (FIRE[0] - 0.3, FIRE[1] - FIRE[2])], n=8)
+GATE_A_PATH = catmull([(W - 4.0, 1.4), (W - 2.7, 4.5), (W - 2.4, 8.0), (FIRE[0] + 0.7, FIRE[1] - FIRE[2])], n=8)
 BENCH = (W * 0.36, D - 0.9)                   # teak bench nook across the creek
 
 
@@ -374,7 +374,7 @@ def build_surround(coll):
     cy = np.clip(gy, 0, D)
     z = ground_z(cx, cy)
     behind = np.clip(gy - D, 0, None)
-    z = z + 0.09 * behind + 0.25 * _fbm(gx * 0.5, gy * 0.5, 7) * smoothstep(0, 6, behind)
+    z = z + 0.05 * behind + 0.25 * _fbm(gx * 0.5, gy * 0.5, 7) * smoothstep(0, 6, behind)
     side = np.clip(gx - W, 0, None)
     z = z + 0.05 * side
     inyard = (gx > 0.3) & (gx < W - 0.3) & (gy > 0.3) & (gy < D - 0.3)
@@ -403,7 +403,7 @@ def build_surround(coll):
     a = me.attributes.new("leaf_litter", "FLOAT", "POINT")
     a.data.foreach_set("value", ((gy > D + 0.5) | (gx > W + 0.5)).ravel().astype(np.float32))
     me.materials.append(mat("soil_lawn", (0.16, 0.12, 0.07)))
-    me.materials.append(mat("pine_straw", (0.25, 0.15, 0.08)))
+    me.materials.append(mat("mulch_pine_bark", (0.10, 0.06, 0.035)))   # dark forest floor
     me.shade_smooth()
     return new_obj("surround", me, coll)
 
@@ -783,7 +783,7 @@ def terrain_z_at(x, y):
 
 
 # ----------------------------------------------------------------------------- sun, sky, cameras
-def setup_world(sun_elev=52.0, sun_azim=50.0, strength=1.0, dusk=False):
+def setup_world(sun_elev=36.0, sun_azim=-62.0, strength=1.0, dusk=False):
     sc = bpy.context.scene
     w = bpy.data.worlds.get("sky") or bpy.data.worlds.new("sky")
     sc.world = w
@@ -808,8 +808,8 @@ def setup_world(sun_elev=52.0, sun_azim=50.0, strength=1.0, dusk=False):
         sun = bpy.data.objects.new("sun", ld)
         sc.collection.objects.link(sun)
     sun.data.angle = math.radians(0.6)
-    sun.data.energy = (4.2 if not dusk else 0.0) * strength
-    sun.data.color = (1.0, 0.93, 0.82)
+    sun.data.energy = (5.0 if not dusk else 0.0) * strength
+    sun.data.color = (1.0, 0.88, 0.72)   # late-afternoon warmth
     # sun_rotation measured from +y toward +x in sky; align the lamp the same way
     el, az = math.radians(sun_elev), math.radians(sun_azim)
     d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
@@ -838,8 +838,8 @@ def cameras(coll, porch_info):
     # 1. From the deck landing, like the owner's photos 5 and 6
     cams["deck"] = add_camera("cam_deck", (lx - 0.3, PY1 + 1.1, FLOOR + 1.6), (W * 0.30, D * 0.92, 0.4), 15, coll)
     # 2. From the patio corner at the green end, like photo 3 and the ChatGPT views
-    p = (HX0 + 0.7, 2.2)
-    cams["patio"] = add_camera("cam_patio", (*p, terrain_z_at(*p) + 0.08 + eye), (W * 0.75, D * 0.78, 1.1), 16, coll)
+    p = (HX0 + 2.4, 5.5)
+    cams["patio"] = add_camera("cam_patio", (*p, 0.02 + eye), (W * 0.78, D * 0.8, 1.0), 16, coll)
     # 3. From the back corner looking at the house, like photo 2
     p = (W * 0.56, D - 4.7)
     cams["back"] = add_camera("cam_back", (*p, terrain_z_at(*p) + eye), (W * 0.45, 0.0, 3.2), 15, coll)

@@ -90,7 +90,7 @@ def screen_trees(existing, inset=0.95):
     """Evergreen screen planted in rhythm along the fences, skipping spots taken by focal trees."""
     W, D = Y.W, Y.D
     runs = [  # (start, end, species cycle, spacing, height)
-        ((2.2, D - inset), (W - 1.5, D - inset), ["cryptomeria", "cryptomeria", "holly"], 3.3, 9.0),
+        ((2.2, D - inset), (W - 1.5, D - inset), ["cryptomeria", "magnolia", "cryptomeria", "holly"], 2.5, 8.5),
         ((W - inset, D - 2.0), (W - inset, 3.0), ["holly", "cryptomeria"], 3.4, 7.0),
         ((inset, D - 2.2), (inset, 2.6), ["magnolia", "magnolia", "cryptomeria"], 3.2, 6.5),
     ]
@@ -101,9 +101,9 @@ def screen_trees(existing, inset=0.95):
         for k in range(n):
             t = k / max(n - 1, 1)
             x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-            if any(math.hypot(x - e[1], y - e[2]) < 2.2 for e in existing + out):
+            if any(math.hypot(x - e[1], y - e[2]) < 1.8 for e in existing + out):
                 continue
-            if math.hypot(x - Y.BENCH[0], y - Y.BENCH[1]) < 1.6 or math.hypot(x - (W - 6.9), y - 6.2) < 3:
+            if math.hypot(x - Y.BENCH[0], y - Y.BENCH[1]) < 1.6 or math.hypot(x - (W + 1.6), y - 9.5) < 1:
                 continue
             out.append((cyc[k % len(cyc)], x, y, h * (0.92 + 0.16 * ((k * 7) % 5) / 4), True))
     return out
@@ -123,10 +123,11 @@ def planting_plan(path_pts, seed=11):
         ("redbud", W * 0.50, D - 1.15, 5.5, True),
         ("redbud", 1.6, D - 6.8, 5.0, True),
         ("japanese_maple", W - 1.6, 4.2, 3.2, True),                        # shade garden focal from the landing
+        ("dogwood", 18.6, 10.4, 5.2, True),                                  # peninsula bed specimen
     ]
     trees += screen_trees(trees)
     blocked = [(p[0], p[1], 0.5) for p in path_pts]
-    blocked += [(Y.BENCH[0], Y.BENCH[1], 1.0), (W - 6.9, 6.2, 0.9), (W - 8.4, 2.6, 1.3)]
+    blocked += [(Y.BENCH[0], Y.BENCH[1], 1.0), (W + 1.6, 9.5, 0.1), (W - 8.4, 2.6, 1.3)]
     blocked += [(t[1], t[2], {"river_birch": 0.7, "cryptomeria": 1.1, "holly": 1.0, "magnolia": 1.2}.get(t[0], 0.9)) for t in trees]
 
     cand = np.array(poisson(0.3, W - 0.3, 0.3, D - 0.3, 0.2, seed))
@@ -187,6 +188,19 @@ def planting_plan(path_pts, seed=11):
             continue
         grid.setdefault((int(x), int(y)), []).append((x, y, sp))
         plan.append((kind, x, y, h * rng.uniform(0.88, 1.12), False))
+    # underplanting: fill every remaining gap with low groundcover drifts so no bare mulch shows
+    fill_ids = _drift_ids(px, py, 2.0, seed + 9)
+    for i in order:
+        x, y = float(px[i]), float(py[i])
+        cyc = (["fern", "hosta", "fern"] if shade[i] else ["liriope", "forest_grass", "liriope"])
+        if rain_r[i] < Y.RAIN[2] + 0.2:
+            cyc = ["forest_grass"]
+        kind = cyc[fill_ids[i] % len(cyc)]
+        h, sp, *_ = PALETTE[kind]
+        if not free(x, y, sp * 0.9):
+            continue
+        grid.setdefault((int(x), int(y)), []).append((x, y, sp * 0.9))
+        plan.append((kind, x, y, h * rng.uniform(0.85, 1.1), False))
     return plan
 
 
